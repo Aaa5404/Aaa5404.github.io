@@ -1,4 +1,4 @@
-import { useState } from "react";
+//import { useState } from "react";
 import { contact, education, experience, labs, profile, projects, skills } from "./data";
 import type { Entry } from "./data";
 
@@ -64,7 +64,7 @@ function DacTrace() {
     </figure>
   );
 }
-
+/*
 function CopyEmail({ email }: { email: string }) {
   const [label, setLabel] = useState("Copy");
   const flash = (text: string) => {
@@ -88,7 +88,7 @@ function CopyEmail({ email }: { email: string }) {
     </>
   );
 }
-
+*/
 export default function App() {
   return (
     <div className="wrap">
