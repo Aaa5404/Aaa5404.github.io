@@ -1,6 +1,11 @@
-//import { useState } from "react";
+import { useState } from "react";
+import type { PointerEvent } from "react";
 import { contact, education, experience, labs, profile, projects, skills } from "./data";
 import type { Entry } from "./data";
+import ParticleField from "./effects/ParticleField";
+import ScrambleText from "./effects/ScrambleText";
+import ScrollProgress from "./effects/ScrollProgress";
+import { useScrollReveal } from "./effects/useScrollReveal";
 
 const SECTIONS = ["Experience", "Projects", "Labs", "Skills", "Education", "Contact"];
 
@@ -16,9 +21,15 @@ function Tags({ items }: { items: string[] }) {
   );
 }
 
+function spotlight(e: PointerEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
 function Card({ entry }: { entry: Entry }) {
   return (
-    <article className={entry.wide ? "card wide" : "card"}>
+    <article className={entry.wide ? "card wide" : "card"} onPointerMove={spotlight}>
       <div>
         <h3>{entry.title}</h3>
         {entry.subtitle && <p className="sub">{entry.subtitle}</p>}
@@ -64,7 +75,7 @@ function DacTrace() {
     </figure>
   );
 }
-/*
+
 function CopyEmail({ email }: { email: string }) {
   const [label, setLabel] = useState("Copy");
   const flash = (text: string) => {
@@ -88,10 +99,13 @@ function CopyEmail({ email }: { email: string }) {
     </>
   );
 }
-*/
+
 export default function App() {
+  useScrollReveal(".wrap > section");
   return (
     <div className="wrap">
+      <ParticleField />
+      <ScrollProgress />
       <nav aria-label="Sections">
         <span className="brand">~/portfolio</span>
         <div className="links">
@@ -108,7 +122,9 @@ export default function App() {
           <p className="eyebrow">
             {profile.program} · {profile.school}
           </p>
-          <h1>{profile.name}</h1>
+          <h1>
+            <ScrambleText text={profile.name} />
+          </h1>
           <p className="lede">{profile.tagline}</p>
           <div className="hero-meta">
             {profile.pills.map((p, i) => (
@@ -192,7 +208,7 @@ export default function App() {
         </div>
       </section>
 
-      <section id="contact">
+        <section id="contact">
         <h2>Contact</h2>
         <dl className="contact">
           {/*
@@ -216,7 +232,6 @@ export default function App() {
           </dd>
         </dl>
       </section>
-
       <footer>Last updated November 2026.</footer>
     </div>
   );

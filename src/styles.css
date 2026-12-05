@@ -407,3 +407,135 @@ footer {
     scroll-behavior: auto;
   }
 }
+
+/* ---------- Motion ---------- */
+.wrap {
+  position: relative;
+  z-index: 1;
+}
+.particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  z-index: 50;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sheen {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
+}
+
+/* Name: scramble + moving highlight */
+.scramble {
+  background: linear-gradient(100deg, var(--fg) 20%, var(--accent) 50%, var(--fg) 80%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: sheen 7s ease-in-out infinite;
+}
+
+/* Hero entrance */
+.hero > div > *,
+.hero > .trace {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero > div > :nth-child(1) { animation-delay: 0.05s; }
+.hero > div > :nth-child(2) { animation-delay: 0.15s; }
+.hero > div > :nth-child(3) { animation-delay: 0.3s; }
+.hero > div > :nth-child(4) { animation-delay: 0.42s; }
+.hero > .trace { animation-delay: 0.35s; }
+
+/* Scroll reveal: sections get .reveal, then .in when visible (see useScrollReveal) */
+.reveal:not(.in) :is(h2, .role, .card, .skill-row, .school, .course-list, .contact) {
+  opacity: 0;
+}
+.reveal.in :is(h2, .role, .card, .skill-row, .school, .course-list, .contact) {
+  animation: rise 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.reveal.in :is(.grid, .roles, .skills) > :nth-child(2) { animation-delay: 0.09s; }
+.reveal.in :is(.grid, .roles, .skills) > :nth-child(3) { animation-delay: 0.18s; }
+.reveal.in :is(.grid, .roles, .skills) > :nth-child(4) { animation-delay: 0.27s; }
+.reveal.in :is(.grid, .roles, .skills) > :nth-child(5) { animation-delay: 0.36s; }
+.reveal.in :is(.grid, .roles, .skills) > :nth-child(6) { animation-delay: 0.45s; }
+
+/* Card spotlight follows the cursor */
+.card {
+  position: relative;
+  transition: border-color 0.2s;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    transparent 70%
+  );
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.card:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scramble,
+  .hero > div > *,
+  .hero > .trace,
+  .reveal.in :is(h2, .role, .card, .skill-row, .school, .course-list, .contact) {
+    animation: none !important;
+  }
+  .scramble {
+    background: none;
+    color: var(--fg);
+    -webkit-text-fill-color: currentColor;
+  }
+  .reveal:not(.in) :is(h2, .role, .card, .skill-row, .school, .course-list, .contact) {
+    opacity: 1;
+  }
+}
