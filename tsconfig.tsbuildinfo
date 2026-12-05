@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/data.ts","./src/main.tsx","./src/effects/particlefield.tsx","./src/effects/scrambletext.tsx","./src/effects/scrollprogress.tsx","./src/effects/usescrollreveal.ts","./vite.config.ts"],"version":"5.6.3"}

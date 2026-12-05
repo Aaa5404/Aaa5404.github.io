@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PointerEvent } from "react";
 import { contact, education, experience, labs, profile, projects, skills } from "./data";
 import type { Entry } from "./data";
@@ -55,7 +55,80 @@ function Card({ entry }: { entry: Entry }) {
     </article>
   );
 }
+function usePerPage() {
+  const query = "(max-width: 720px)";
+  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setNarrow(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return narrow ? 1 : 2; // 2 cards per page on desktop, 1 on phones
+}
+function NavArrow({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="nav-icon">
+      <path
+        d={dir === "left" ? "M20 12H5M11 5l-7 7 7 7" : "M4 12h15M13 5l7 7-7 7"}
+        fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
+function Pager({ title, hint, items }: { title: string; hint: string; items: Entry[] }) {
+  const perPage = usePerPage();
+  const [start, setStart] = useState(0);
+  const first = Math.min(start, Math.max(0, items.length - 1));
+  const visible = items.slice(first, first + perPage);
+  const canPrev = first > 0;
+  const canNext = first + perPage < items.length;
+  const pages = Math.ceil(items.length / perPage);
+  const page = Math.floor(first / perPage);
+  const last = Math.min(first + perPage, items.length);
+  const label = perPage === 1 ? `${first + 1} of ${items.length}` : `${first + 1}–${last} of ${items.length}`;
+  const prev = () => setStart(Math.max(0, first - perPage));
+  const next = () => setStart(first + perPage);
+
+  return (
+    <>
+      <div className="section-head">
+        <h2>
+          {title} <span className="hint">{hint}</span>
+        </h2>
+        <div className="pager-meta">
+          <span className="pager-count" aria-live="polite">{label}</span>
+          <div className="pager-dots">
+            {Array.from({ length: pages }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                className={i === page ? "dot on" : "dot"}
+                aria-label={`Go to page ${i + 1}`}
+                aria-current={i === page}
+                onClick={() => setStart(i * perPage)}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="pager-stage">
+        <button className="nav-btn prev" type="button" disabled={!canPrev} onClick={prev} aria-label={`Previous ${title.toLowerCase()}`}>
+          <NavArrow dir="left" />
+        </button>
+        <div className="grid pager-grid" key={first}>
+          {visible.map((e) => (
+            <Card entry={{ ...e, wide: false }} key={e.title} />
+          ))}
+        </div>
+        <button className="nav-btn next" type="button" disabled={!canNext} onClick={next} aria-label={`Next ${title.toLowerCase()}`}>
+          <NavArrow dir="right" />
+        </button>
+      </div>
+    </>
+  );
+}
 function DacTrace() {
   return (
     <figure className="trace">
@@ -76,29 +149,7 @@ function DacTrace() {
   );
 }
 
-function CopyEmail({ email }: { email: string }) {
-  const [label, setLabel] = useState("Copy");
-  const flash = (text: string) => {
-    setLabel(text);
-    setTimeout(() => setLabel("Copy"), 1500);
-  };
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      flash("Copied");
-    } catch {
-      flash("Select it");
-    }
-  };
-  return (
-    <>
-      <span>{email}</span>
-      <button className="copy" type="button" onClick={copy}>
-        {label}
-      </button>
-    </>
-  );
-}
+
 
 export default function App() {
   useScrollReveal(".wrap > section");
@@ -158,15 +209,8 @@ export default function App() {
       </section>
 
       <section id="projects">
-        <h2>
-          Projects <span className="hint">personal and team builds</span>
-        </h2>
-        <div className="grid">
-          {projects.map((p) => (
-            <Card entry={p} key={p.title} />
-          ))}
-        </div>
-      </section>
+  <Pager title="Projects" hint="personal and team builds" items={projects} />
+</section>
 
       <section id="labs">
         <h2>
