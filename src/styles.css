@@ -420,7 +420,7 @@ footer {
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.6;
+    opacity: 1;   /* was 0.6 */
 }
 .progress {
   position: fixed;
@@ -568,3 +568,58 @@ footer {
   .nav-btn { width: 36px; height: 76px; }
   .grid.pager-grid { grid-template-columns: minmax(0, 1fr); }
 }
+/* ---------- Sound toggle ---------- */
+.sound-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font-family: var(--font-mono); font-size: 13px; color: var(--fg); cursor: pointer; }
+.sound-toggle:hover { color: var(--accent); }
+.sound-toggle[aria-pressed="false"] { color: var(--muted); }
+
+/* ---------- Every section as cards ---------- */
+.roles { border-top: 0; gap: 20px; }
+.role.card { display: flex; flex-direction: column; gap: 6px; }
+.role .when { padding-top: 0; }
+
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; border-top: 0; padding-top: 0; }
+.skill-row.card { display: flex; flex-direction: column; gap: 12px; }
+.skills dt { padding-top: 0; }
+
+.contact.card { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 10px 32px; }
+.card .course-list { margin-top: 0; }
+@media (max-width: 720px) {
+  .contact.card { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+
+/* ---------- Glass ---------- */
+body {
+  background-image:
+    radial-gradient(55vw 45vw at 88% -8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 65%),
+    radial-gradient(45vw 40vw at -8% 55%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 65%),
+    radial-gradient(40vw 35vw at 70% 105%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%);
+  background-attachment: fixed;
+}
+.card,
+.trace,
+.pill {
+  
+  border-color: color-mix(in srgb, var(--fg) 14%, transparent);
+  
+  
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 30px -12px rgba(20, 32, 43, 0.25);
+  background: color-mix(in srgb, var(--surface) 28%, transparent);   /* was 60% */
+  -webkit-backdrop-filter: blur(5px) saturate(150%);                 /* was blur(14px) saturate(160%) */
+  backdrop-filter: blur(5px) saturate(150%);
+}
+@media (prefers-color-scheme: dark) {
+  .card,
+  .trace,
+  .pill {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  }
+}
+/* Fall back to solid panels where blur isn't supported or the visitor asks for less transparency 
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card, .trace, .pill { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card, .trace, .pill { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+  */

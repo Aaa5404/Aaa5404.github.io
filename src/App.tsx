@@ -6,7 +6,8 @@ import ParticleField from "./effects/ParticleField";
 import ScrambleText from "./effects/ScrambleText";
 import ScrollProgress from "./effects/ScrollProgress";
 import { useScrollReveal } from "./effects/useScrollReveal";
-
+import SoundToggle from "./effects/SoundToggle";
+import { useClickSounds } from "./effects/sound";
 const SECTIONS = ["Experience", "Projects", "Labs", "Skills", "Education", "Contact"];
 
 function Tags({ items }: { items: string[] }) {
@@ -153,6 +154,7 @@ function DacTrace() {
 
 export default function App() {
   useScrollReveal(".wrap > section");
+  useClickSounds();
   return (
     <div className="wrap">
       <ParticleField />
@@ -165,6 +167,9 @@ export default function App() {
               {s}
             </a>
           ))}
+                    
+          <SoundToggle />
+        
         </div>
       </nav>
 
@@ -192,7 +197,7 @@ export default function App() {
         <h2>Experience</h2>
         <div className="roles">
           {experience.map((r) => (
-            <article className="role" key={r.title + r.dates}>
+            <article className="role card" key={r.title + r.dates}>
               <div className="when">{r.dates}</div>
               <div>
                 <h3>{r.title}</h3>
@@ -227,7 +232,7 @@ export default function App() {
         <h2>Skills</h2>
         <dl className="skills">
           {skills.map((s) => (
-            <div className="skill-row" key={s.group}>
+            <div className="skill-row card" key={s.group}>
               <dt>{s.group}</dt>
               <dd>
                 <Tags items={s.items} />
@@ -239,6 +244,7 @@ export default function App() {
 
       <section id="education">
         <h2>Education</h2>
+        <div className="card">
         <div className="school">
           <div>
             <h3>{education.school}</h3>
@@ -250,11 +256,12 @@ export default function App() {
         <div className="course-list">
           <Tags items={education.courses} />
         </div>
+        </div>
       </section>
 
         <section id="contact">
         <h2>Contact</h2>
-        <dl className="contact">
+        <dl className="contact card">
           {/*
           <dt>Email</dt>
           
